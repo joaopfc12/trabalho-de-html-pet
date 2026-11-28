@@ -1,5 +1,5 @@
 import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
-import { botoes, espacos } from '../styles/tema';
+import { botoes, espacos, texto } from '../styles/tema';
 import styles from '../styles/adocao';
 
 const DICAS = [
@@ -24,25 +24,37 @@ const DICAS = [
 
 const ABRIGOS = [
   {
-    nome: 'Abrigo Municipal Patas Felizes',
-    tipo: 'Abrigo municipal',
-    bairro: 'Centro',
-    horario: 'Seg a sáb, 9h às 16h',
-    descricao: 'Recebe cães e gatos resgatados das ruas. Todos saem vacinados e castrados.',
+    nome: 'Adota Pet Recife',
+    tipo: 'Plataforma da Prefeitura',
+    local: 'Recife',
+    descricao:
+      'Site da Prefeitura do Recife com cães e gatos para adoção. Dá para ver os animais e começar o pedido de adoção pela internet.',
+    url: 'https://adotapet.recife.pe.gov.br',
+    rotuloLink: 'Abrir site',
   },
   {
-    nome: 'ONG Amigos de Quatro Patas',
+    nome: 'Eu Amo Animais PE',
+    tipo: 'Abrigo',
+    local: 'Prado, Recife',
+    descricao: 'Abrigo criado em 2014 que acolhe cães e gatos resgatados das ruas do Grande Recife.',
+    url: 'https://www.instagram.com/euamoanimaispe/',
+    rotuloLink: 'Ver Instagram',
+  },
+  {
+    nome: 'Projeto Amor Sem Fronteiras',
+    tipo: 'Abrigo',
+    local: 'Casa Amarela, Recife',
+    descricao: 'Resgata cães e gatos abandonados e vítimas de maus-tratos na Zona Norte do Recife.',
+    url: 'https://www.instagram.com/_projetoamorsemfronteiras/',
+    rotuloLink: 'Ver Instagram',
+  },
+  {
+    nome: 'Mundo do Marley',
     tipo: 'ONG',
-    bairro: 'Boa Vista',
-    horario: 'Feiras de adoção aos sábados, 10h às 15h',
-    descricao: 'Grupo de voluntários que resgata e cuida de animais até encontrarem um lar.',
-  },
-  {
-    nome: 'Lar Temporário Cantinho Animal',
-    tipo: 'Lar temporário',
-    bairro: 'Casa Amarela',
-    horario: 'Visitas com agendamento',
-    descricao: 'Acolhe animais menores e exóticos: coelhos, aves, hamsters e répteis.',
+    local: 'Olinda',
+    descricao: 'Abrigo na área rural de Olinda que cuida de cães e gatos resgatados de abandono e maus-tratos.',
+    url: 'https://www.instagram.com/mundo.domarley/',
+    rotuloLink: 'Ver Instagram',
   },
 ];
 
@@ -57,15 +69,12 @@ async function abrirLink(url) {
 function CartaoAbrigo({ abrigo }) {
   const conteudo = (
     <>
-      <Text style={styles.cartaoTitulo}>
-        {abrigo.nome}
-        {abrigo.url ? ' ↗' : ''}
-      </Text>
+      <Text style={styles.cartaoTitulo}>{abrigo.nome}</Text>
       <Text style={styles.abrigoTipo}>
-        {abrigo.tipo} · {abrigo.bairro}
+        {abrigo.tipo} · {abrigo.local}
       </Text>
       <Text style={styles.cartaoTexto}>{abrigo.descricao}</Text>
-      <Text style={styles.abrigoHorario}>🕒 {abrigo.horario}</Text>
+      {abrigo.url && <Text style={texto.link}>{abrigo.rotuloLink || 'Abrir link'} ↗</Text>}
     </>
   );
 
@@ -74,6 +83,7 @@ function CartaoAbrigo({ abrigo }) {
       <Pressable
         onPress={() => abrirLink(abrigo.url)}
         accessibilityRole="link"
+        accessibilityHint={`Abre ${abrigo.url}`}
         style={({ pressed }) => [styles.cartao, pressed && botoes.pressionado]}
       >
         {conteudo}
@@ -103,7 +113,7 @@ export default function AdocaoScreen({ navigation }) {
       {ABRIGOS.map((abrigo) => (
         <CartaoAbrigo key={abrigo.nome} abrigo={abrigo} />
       ))}
-      <Text style={styles.aviso}>* Abrigos fictícios, usados apenas para demonstração.</Text>
+      <Text style={styles.aviso}>Toque em um abrigo para abrir o site ou o Instagram.</Text>
 
       <Pressable
         onPress={() => navigation.navigate('Lista')}

@@ -4,7 +4,9 @@ import { botoes } from '../styles/tema';
 import styles from '../styles/petCard';
 
 export default function PetCard({ pet, onPress }) {
-  const detalhes = [pet.raca, pet.idade, pet.porte].filter(Boolean).join(' · ');
+  const detalhes = [...new Set([pet.especie, pet.raca, pet.idade, pet.porte])]
+    .filter(Boolean)
+    .join(' · ');
   const situacao = pet.adotado ? 'Adotado' : 'Disponível';
 
   return (
@@ -28,7 +30,7 @@ export default function PetCard({ pet, onPress }) {
           {pet.nome}
         </Text>
         <Text style={styles.detalhe} numberOfLines={2}>
-          {detalhes || pet.especie}
+          {detalhes}
         </Text>
       </View>
 
