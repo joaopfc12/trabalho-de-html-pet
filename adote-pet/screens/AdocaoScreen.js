@@ -1,4 +1,5 @@
 import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { botoes, espacos } from '../styles/tema';
 import styles from '../styles/adocao';
 
 const DICAS = [
@@ -70,7 +71,11 @@ function CartaoAbrigo({ abrigo }) {
 
   if (abrigo.url) {
     return (
-      <Pressable style={styles.cartao} onPress={() => abrirLink(abrigo.url)}>
+      <Pressable
+        onPress={() => abrirLink(abrigo.url)}
+        accessibilityRole="link"
+        style={({ pressed }) => [styles.cartao, pressed && botoes.pressionado]}
+      >
         {conteudo}
       </Pressable>
     );
@@ -78,7 +83,7 @@ function CartaoAbrigo({ abrigo }) {
   return <View style={styles.cartao}>{conteudo}</View>;
 }
 
-export default function AdocaoScreen() {
+export default function AdocaoScreen({ navigation }) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
       <Text style={styles.intro}>
@@ -86,17 +91,31 @@ export default function AdocaoScreen() {
       </Text>
 
       {DICAS.map((dica) => (
-        <View key={dica.titulo} style={styles.cartao}>
+        <View key={dica.titulo} style={styles.cartao} accessible>
           <Text style={styles.cartaoTitulo}>{dica.titulo}</Text>
           <Text style={styles.cartaoTexto}>{dica.texto}</Text>
         </View>
       ))}
 
-      <Text style={styles.secao}>Abrigos e ONGs</Text>
+      <Text style={styles.secao} accessibilityRole="header">
+        Abrigos e ONGs
+      </Text>
       {ABRIGOS.map((abrigo) => (
         <CartaoAbrigo key={abrigo.nome} abrigo={abrigo} />
       ))}
       <Text style={styles.aviso}>* Abrigos fictícios, usados apenas para demonstração.</Text>
+
+      <Pressable
+        onPress={() => navigation.navigate('Lista')}
+        accessibilityRole="button"
+        style={({ pressed }) => [
+          botoes.primario,
+          { marginTop: espacos.g },
+          pressed && botoes.pressionado,
+        ]}
+      >
+        <Text style={botoes.primarioTexto}>Ver animais para adoção</Text>
+      </Pressable>
     </ScrollView>
   );
 }

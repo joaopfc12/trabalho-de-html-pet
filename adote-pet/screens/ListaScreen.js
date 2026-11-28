@@ -5,13 +5,26 @@ import Chips from '../components/Chips';
 import PetCard from '../components/PetCard';
 import { usePets } from '../hooks/usePets';
 import { FILTROS_ESPECIE, FILTROS_PORTE } from '../utils/filtros';
-import { cores } from '../styles/tema';
+import { base, botoes, cores, texto } from '../styles/tema';
 import styles from '../styles/lista';
+
+function Atalho({ titulo, onPress }) {
+  return (
+    <Pressable
+      onPress={onPress}
+      accessibilityRole="button"
+      style={({ pressed }) => [styles.atalho, pressed && botoes.pressionado]}
+    >
+      <Text style={styles.atalhoTexto}>{titulo}</Text>
+    </Pressable>
+  );
+}
 
 export default function ListaScreen({ navigation }) {
   const [especie, setEspecie] = useState('');
   const [porte, setPorte] = useState('');
   const [busca, setBusca] = useState('');
+  const [buscaFocada, setBuscaFocada] = useState(false);
 
   const { pets, isLoading, isError, error, refetch, isRefetching } = usePets({
     especie,
@@ -19,60 +32,76 @@ export default function ListaScreen({ navigation }) {
     busca,
   });
 
-  return (
-    <View style={styles.container}>
-      <Text style={styles.titulo}>Adote um pet</Text>
-      <Text style={styles.subtitulo}>
-        {pets ? `${pets.length} pet(s) encontrado(s)` : 'Buscando pets...'}
+  const subtitulo = pets ? `${pets.length} pet(s) encontrado(s)` : 'Buscando pets...';
+  const mensagemVazia = busca.trim()
+    ? `Nenhum pet encontrado para "${busca.trim()}".`
+    : 'Nenhum pet encontrado com esses filtros.';
+
+  const cabecalho = (
+    <View>
+      <Text style={styles.titulo} accessibilityRole="header">
+        Adote um pet
       </Text>
+      <Text style={styles.subtitulo}>{subtitulo}</Text>
 
       <View style={styles.atalhos}>
-        <Pressable style={styles.atalho} onPress={() => navigation.navigate('Adocao')}>
-          <Text style={styles.atalhoTexto}>💡 Adoção responsável</Text>
-        </Pressable>
-        <Pressable style={styles.atalho} onPress={() => navigation.navigate('Cadastro')}>
-          <Text style={styles.atalhoTexto}>➕ Cadastrar</Text>
-        </Pressable>
+        <Atalho titulo="💡 Adoção responsável" onPress={() => navigation.navigate('Adocao')} />
+        <Atalho titulo="➕ Cadastrar" onPress={() => navigation.navigate('Cadastro')} />
       </View>
 
       <TextInput
-        style={styles.busca}
+        style={[styles.busca, buscaFocada && base.inputFocado]}
         placeholder="Buscar por nome ou raça"
         placeholderTextColor={cores.suave}
         value={busca}
         onChangeText={setBusca}
+        onFocus={() => setBuscaFocada(true)}
+        onBlur={() => setBuscaFocada(false)}
         autoCorrect={false}
+        returnKeyType="search"
+        clearButtonMode="while-editing"
+        accessibilityLabel="Buscar por nome ou raça"
       />
 
       <View style={styles.filtros}>
-        <Chips opcoes={FILTROS_ESPECIE} valor={especie} onChange={setEspecie} />
-        <Chips opcoes={FILTROS_PORTE} valor={porte} onChange={setPorte} />
+        <Text style={texto.legenda}>Espécie</Text>
+        <Chips rotulo="Espécie" opcoes={FILTROS_ESPECIE} valor={especie} onChange={setEspecie} />
+        <Text style={texto.legenda}>Porte</Text>
+        <Chips rotulo="Porte" opcoes={FILTROS_PORTE} valor={porte} onChange={setPorte} />
       </View>
-
-      {isLoading && (
-        <ActivityIndicator size="large" color={cores.primaria} style={{ marginTop: 40 }} />
-      )}
 
       {isError && (
         <Text style={styles.erro}>
           Erro: {error.message}. Confira o arquivo .env e a internet.
         </Text>
       )}
+    </View>
+  );
 
-      {pets && (
-        <FlatList
-          data={pets}
-          keyExtractor={(pet) => pet.objectId}
-          contentContainerStyle={styles.lista}
-          refreshing={isRefetching}
-          onRefresh={refetch}
-          keyboardShouldPersistTaps="handled"
-          renderItem={({ item }) => (
-            <PetCard pet={item} onPress={() => navigation.navigate('Detalhe', { pet: item })} />
-          )}
-          ListEmptyComponent={<Text style={styles.vazio}>Nenhum pet encontrado.</Text>}
-        />
-      )}
+  function renderVazio() {
+    if (isLoading) {
+      return <ActivityIndicator size="large" color={cores.primaria} style={{ marginTop: 40 }} />;
+    }
+    if (isError) return null;
+    return <Text style={styles.vazio}>{mensagemVazia}</Text>;
+  }
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={pets || []}
+        keyExtractor={(pet) => pet.objectId}
+        ListHeaderComponent={cabecalho}
+        ListEmptyComponent={renderVazio()}
+        contentContainerStyle={styles.lista}
+        refreshing={isRefetching}
+        onRefresh={refetch}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        renderItem={({ item }) => (
+          <PetCard pet={item} onPress={() => navigation.navigate('Detalhe', { pet: item })} />
+        )}
+      />
 
       <StatusBar style="dark" />
     </View>
