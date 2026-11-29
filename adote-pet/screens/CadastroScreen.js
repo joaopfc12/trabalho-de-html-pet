@@ -10,6 +10,7 @@ import {
   View,
 } from 'react-native';
 import Chips from '../components/Chips';
+import SeletorFoto from '../components/SeletorFoto';
 import { useCadastrarPet } from '../hooks/usePets';
 import { ESPECIES_PRINCIPAIS } from '../services/api';
 import { FILTROS_PORTE } from '../utils/filtros';
@@ -120,6 +121,7 @@ function Formulario({ navigation }) {
   const [dados, setDados] = useState(PET_VAZIO);
   const [outraEspecie, setOutraEspecie] = useState(false);
   const [erros, setErros] = useState({});
+  const [enviandoFoto, setEnviandoFoto] = useState(false);
   const cadastro = useCadastrarPet();
 
   function alterar(campo, valor) {
@@ -234,16 +236,11 @@ function Formulario({ navigation }) {
           value={dados.descricao}
           onChangeText={(t) => alterar('descricao', t)}
         />
-        <Campo
-          rotulo="URL da foto"
-          placeholder="https://..."
-          dica="Opcional. Cole o link de uma imagem da internet."
-          autoCapitalize="none"
-          autoCorrect={false}
-          keyboardType="url"
+        <SeletorFoto
+          valor={dados.fotoURL}
+          onChange={(url) => alterar('fotoURL', url)}
+          onEnviando={setEnviandoFoto}
           erro={erros.fotoURL}
-          value={dados.fotoURL}
-          onChangeText={(t) => alterar('fotoURL', t)}
         />
 
         <Text style={texto.secao} accessibilityRole="header">
@@ -268,9 +265,9 @@ function Formulario({ navigation }) {
         />
 
         <BotaoPrincipal
-          titulo={cadastro.isPending ? 'Salvando...' : 'Cadastrar animal'}
+          titulo={enviandoFoto ? 'Enviando foto...' : cadastro.isPending ? 'Salvando...' : 'Cadastrar animal'}
           onPress={salvar}
-          desativado={cadastro.isPending}
+          desativado={cadastro.isPending || enviandoFoto}
         />
 
         <Pressable
