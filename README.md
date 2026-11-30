@@ -3,7 +3,7 @@
 Aplicativo mobile em **React Native com Expo** que conecta pessoas interessadas em adotar animais com abrigos e ONGs de proteção animal. Os animais ficam cadastrados no **Back4App** e aparecem no app com espécie, raça, porte, idade e histórico.
 
 > Projeto 06 da disciplina **Programação Web e Mobile** — UNICAP, Ciência da Computação.
-> Os abrigos e animais usados no app são **fictícios**, apenas para demonstração.
+> Os abrigos e ONGs da tela **Adoção responsável** são **reais**, de Recife e região. Os animais cadastrados no banco servem para demonstração.
 
 ## 👥 Equipe
 
@@ -16,10 +16,11 @@ Aplicativo mobile em **React Native com Expo** que conecta pessoas interessadas 
 
 ## 📱 Telas
 
-1. **Listagem de animais** — lista com filtros por espécie (cães, gatos, outros) e porte, e busca por nome ou raça.
+1. **Listagem de animais** — lista com filtros por situação (disponíveis ou adotados), espécie (cães, gatos, outros) e porte, e busca por nome ou raça.
 2. **Detalhe do animal** — foto, informações completas, abrigo responsável e botão que abre o WhatsApp com uma mensagem pronta.
-3. **Cadastrar animal (painel do abrigo)** — formulário protegido por senha que salva o animal no Back4App.
-4. **Adoção responsável** — dicas sobre espaço, tempo e custos, e a lista de abrigos e ONGs.
+3. **Área do abrigo (painel)** — protegida por senha. Mostra todos os animais, permite **marcar como adotado** (ou voltar para disponível) e **remover** (com confirmação).
+4. **Cadastrar animal** — aberto pelo painel. Formulário com validação que salva o animal no Back4App, com **foto tirada na hora ou escolhida da galeria**.
+5. **Adoção responsável** — dicas sobre espaço, tempo, custos e família, links para abrigos e ONGs reais e a seção **Finais felizes** com os pets já adotados.
 
 ---
 
@@ -66,11 +67,13 @@ EXPO_PUBLIC_BACK4APP_API_KEY=coloque_a_rest_api_key_aqui
 EXPO_PUBLIC_BACK4APP_URL=https://parseapi.back4app.com
 ```
 
+Opcional: para trocar a senha do painel, adicione também `EXPO_PUBLIC_SENHA_PAINEL=nova_senha` (leia antes a seção [Senha do painel do abrigo](#senha-do-painel-do-abrigo)).
+
 > 💡 Se o navegador baixar o arquivo com outro nome (como `env.download` ou `env.txt`), renomeie para `.env` e coloque dentro da pasta `adote-pet`.
 
 ### 4. Instalar as dependências
 
-cd trabalho-de-html-pet-main\adote-pet
+> 💡 Se você baixou o **zip** do GitHub, a pasta se chama `trabalho-de-html-pet-main`. Entre nela com `cd trabalho-de-html-pet-main/adote-pet`.
 
 No terminal do VS Code (**Ctrl + '**), dentro da pasta `adote-pet`:
 
@@ -106,11 +109,15 @@ Ao salvar um arquivo (**Ctrl + S**), o app atualiza sozinho no celular.
 
 ### Senha do painel do abrigo
 
-A tela de cadastro pede uma senha. A senha padrão é **`abrigo123`**. Para trocar, adicione esta linha no `.env`:
+O botão **🔐 Área do abrigo** pede uma senha. A senha padrão é **`abrigo123`**. Para trocar, adicione esta linha no `.env`:
 
 ```env
 EXPO_PUBLIC_SENHA_PAINEL=nova_senha
 ```
+
+Para enviar fotos, marcar como adotado e remover, o app entra sozinho no Back4App com o usuário **`painel-abrigo`** (tabela `_User`), usando essa mesma senha. Ele é criado automaticamente na primeira vez.
+
+> ⚠️ **Se trocar a senha**, apague antes o usuário `painel-abrigo` na tabela `_User` do Back4App. Senão o envio de fotos, o "marcar adotado" e o "remover" param de funcionar (erro *Invalid username/password*).
 
 ---
 
@@ -124,7 +131,9 @@ EXPO_PUBLIC_SENHA_PAINEL=nova_senha
 | Celular não conecta ao QR code | Confira se estão no mesmo Wi-Fi. Se não resolver, use `npx expo start --tunnel`. |
 | PowerShell: *"a execução de scripts foi desabilitada"* | Troque o terminal para **Command Prompt** (setinha ao lado do `+`) ou rode uma vez: `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | `git` não é reconhecido | Instale o Git e **feche e abra o VS Code** de novo. |
-| Lista aparece com **0 pets** | Confira com o Rafa se a classe no Back4App se chama `Pet` e se tem animais cadastrados. |
+| Lista aparece com **0 pets** | Confira o filtro **Situação** (o padrão é "Disponíveis"). Depois, confira com o Rafa se a classe no Back4App se chama `Pet` e se tem animais cadastrados. |
+| Erro **"Invalid username/password"** ao enviar foto, marcar adotado ou remover | A senha do painel foi trocada. Apague o usuário `painel-abrigo` na tabela `_User` do Back4App e tente de novo. |
+| Celular pede permissão de fotos ou câmera | É normal na primeira vez. Toque em **Permitir**. |
 
 ---
 
@@ -134,15 +143,20 @@ EXPO_PUBLIC_SENHA_PAINEL=nova_senha
 adote-pet/
 ├── App.js                 # Ponto de entrada: React Query + navegação
 ├── navigation/
-│   └── AppNavigator.js    # Navegação Stack entre as 4 telas
+│   └── AppNavigator.js    # Navegação Stack entre as telas
 ├── screens/               # As telas do app
-│   ├── ListaScreen.js     # Tela 1 — Listagem com filtros e busca
-│   ├── DetalheScreen.js   # Tela 2 — Detalhe do animal + WhatsApp
-│   ├── CadastroScreen.js  # Tela 3 — Cadastro com senha
-│   └── AdocaoScreen.js    # Tela 4 — Adoção responsável
-├── components/            # Peças reutilizáveis (PetCard, Chips)
+│   ├── ListaScreen.js     # Listagem com filtros e busca
+│   ├── DetalheScreen.js   # Detalhe do animal + WhatsApp
+│   ├── PainelScreen.js    # Área do abrigo: marcar adotado e remover
+│   ├── CadastroScreen.js  # Cadastro de animal com foto
+│   └── AdocaoScreen.js    # Adoção responsável + Finais felizes
+├── components/            # Peças reutilizáveis
+│   ├── PetCard.js         # Cartão de cada pet na lista
+│   ├── Chips.js           # Botões de filtro
+│   ├── SeletorFoto.js     # Escolhe a foto (galeria ou câmera) e envia
+│   └── TelaSenha.js       # Tela de senha do painel
 ├── services/
-│   └── api.js             # Comunicação com o Back4App (buscar e cadastrar)
+│   └── api.js             # Comunicação com o Back4App (buscar, cadastrar, alterar, remover e enviar foto)
 ├── hooks/
 │   └── usePets.js         # Liga as telas aos dados (React Query)
 ├── utils/
@@ -170,7 +184,7 @@ Classe **`Pet`**:
 | `porte` | String | `Pequeno`, `Médio` ou `Grande` |
 | `idade` | String | Estimativa de idade (ex: `2 anos`) |
 | `descricao` | String | Temperamento e histórico |
-| `fotoURL` | String | URL da foto |
+| `fotoURL` | String | URL da foto (o app envia a imagem para o Back4App e guarda só o link) |
 | `abrigo` | String | Nome do abrigo responsável |
 | `contato` | String | WhatsApp com DDD |
 | `adotado` | Boolean | Se o animal já foi adotado |
@@ -187,3 +201,4 @@ node --env-file=.env scripts/ver-campos.mjs
 - React Navigation (Native Stack)
 - TanStack React Query
 - Axios + Back4App (Parse REST API)
+- Expo Image Picker (foto pela galeria ou câmera)
