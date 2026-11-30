@@ -12,6 +12,12 @@ export const FILTROS_PORTE = [
   { valor: 'Grande', rotulo: 'Grande' },
 ];
 
+export const FILTROS_SITUACAO = [
+  { valor: 'disponivel', rotulo: 'Disponíveis' },
+  { valor: 'adotado', rotulo: 'Adotados' },
+  { valor: '', rotulo: 'Todos' },
+];
+
 const EMOJIS = {
   Cachorro: '🐶',
   Gato: '🐱',

@@ -4,6 +4,7 @@ import ListaScreen from '../screens/ListaScreen';
 import DetalheScreen from '../screens/DetalheScreen';
 import CadastroScreen from '../screens/CadastroScreen';
 import AdocaoScreen from '../screens/AdocaoScreen';
+import PainelScreen from '../screens/PainelScreen';
 import { cores } from '../styles/tema';
 
 const Stack = createNativeStackNavigator();
@@ -25,6 +26,7 @@ export default function AppNavigator() {
         options={({ route }) => ({ title: route.params.pet.nome })}
       />
       <Stack.Screen name="Cadastro" component={CadastroScreen} options={{ title: 'Cadastrar animal' }} />
+      <Stack.Screen name="Painel" component={PainelScreen} options={{ title: 'Área do abrigo' }} />
       <Stack.Screen name="Adocao" component={AdocaoScreen} options={{ title: 'Adoção responsável' }} />
     </Stack.Navigator>
   );

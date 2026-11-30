@@ -11,10 +11,11 @@ import {
 } from 'react-native';
 import Chips from '../components/Chips';
 import SeletorFoto from '../components/SeletorFoto';
+import TelaSenha from '../components/TelaSenha';
 import { useCadastrarPet } from '../hooks/usePets';
 import { ESPECIES_PRINCIPAIS } from '../services/api';
 import { FILTROS_PORTE } from '../utils/filtros';
-import { PET_VAZIO, limparDados, senhaCorreta, validarPet } from '../utils/validacao';
+import { PET_VAZIO, limparDados, validarPet } from '../utils/validacao';
 import { base, botoes, cores, espacos, texto } from '../styles/tema';
 import styles from '../styles/cadastro';
 
@@ -73,47 +74,6 @@ function BotaoPrincipal({ titulo, onPress, desativado }) {
     >
       <Text style={botoes.primarioTexto}>{titulo}</Text>
     </Pressable>
-  );
-}
-
-function TelaSenha({ onLiberar }) {
-  const [senha, setSenha] = useState('');
-  const [erro, setErro] = useState('');
-
-  function entrar() {
-    if (senhaCorreta(senha)) {
-      onLiberar();
-    } else {
-      setErro('Senha incorreta');
-    }
-  }
-
-  return (
-    <KeyboardAvoidingView
-      style={styles.containerSenha}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-    >
-      <Text style={styles.titulo} accessibilityRole="header">
-        🔒 Painel do abrigo
-      </Text>
-      <Text style={styles.subtitulo}>
-        Área restrita aos abrigos parceiros. Digite a senha para cadastrar animais.
-      </Text>
-      <Campo
-        rotulo="Senha"
-        erro={erro}
-        value={senha}
-        onChangeText={(valor) => {
-          setSenha(valor);
-          setErro('');
-        }}
-        secureTextEntry
-        autoFocus
-        returnKeyType="go"
-        onSubmitEditing={entrar}
-      />
-      <BotaoPrincipal titulo="Entrar" onPress={entrar} />
-    </KeyboardAvoidingView>
   );
 }
 
@@ -286,8 +246,9 @@ function Formulario({ navigation }) {
   );
 }
 
-export default function CadastroScreen({ navigation }) {
-  const [liberado, setLiberado] = useState(false);
+// Vindo do Painel do abrigo a senha já foi digitada (route.params.liberado).
+export default function CadastroScreen({ navigation, route }) {
+  const [liberado, setLiberado] = useState(route?.params?.liberado === true);
 
   if (!liberado) return <TelaSenha onLiberar={() => setLiberado(true)} />;
   return <Formulario navigation={navigation} />;

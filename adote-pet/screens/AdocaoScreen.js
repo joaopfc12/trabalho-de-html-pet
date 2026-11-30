@@ -1,4 +1,6 @@
-import { Alert, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { Alert, Image, Linking, Pressable, ScrollView, Text, View } from 'react-native';
+import { usePets } from '../hooks/usePets';
+import { emojiDaEspecie } from '../utils/filtros';
 import { botoes, espacos, texto } from '../styles/tema';
 import styles from '../styles/adocao';
 
@@ -93,6 +95,46 @@ function CartaoAbrigo({ abrigo }) {
   return <View style={styles.cartao}>{conteudo}</View>;
 }
 
+// Pets que já foram adotados, em duas colunas.
+function FinaisFelizes({ navigation }) {
+  const { pets } = usePets({ situacao: 'adotado' });
+  if (!pets || pets.length === 0) return null;
+
+  return (
+    <>
+      <Text style={styles.secao} accessibilityRole="header">
+        💚 Finais felizes
+      </Text>
+      <Text style={styles.felizesSub}>
+        {pets.length === 1 ? '1 pet já encontrou' : `${pets.length} pets já encontraram`} uma família
+      </Text>
+      <View style={styles.grade}>
+        {pets.map((pet) => (
+          <Pressable
+            key={pet.objectId}
+            onPress={() => navigation.navigate('Detalhe', { pet })}
+            accessibilityRole="button"
+            accessibilityLabel={`${pet.nome}, adotado`}
+            style={({ pressed }) => [styles.feliz, pressed && botoes.pressionado]}
+          >
+            <View style={styles.felizFoto}>
+              {pet.fotoURL ? (
+                <Image source={{ uri: pet.fotoURL }} style={styles.felizImagem} resizeMode="cover" />
+              ) : (
+                <Text style={styles.felizEmoji}>{emojiDaEspecie(pet.especie)}</Text>
+              )}
+            </View>
+            <Text style={styles.felizNome} numberOfLines={1}>
+              {pet.nome}
+            </Text>
+            <Text style={styles.felizSelo}>Adotado ✓</Text>
+          </Pressable>
+        ))}
+      </View>
+    </>
+  );
+}
+
 export default function AdocaoScreen({ navigation }) {
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.conteudo}>
@@ -114,6 +156,8 @@ export default function AdocaoScreen({ navigation }) {
         <CartaoAbrigo key={abrigo.nome} abrigo={abrigo} />
       ))}
       <Text style={styles.aviso}>Toque em um abrigo para abrir o site ou o Instagram.</Text>
+
+      <FinaisFelizes navigation={navigation} />
 
       <Pressable
         onPress={() => navigation.navigate('Lista')}

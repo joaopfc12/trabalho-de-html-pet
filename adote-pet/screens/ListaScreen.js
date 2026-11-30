@@ -4,7 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import Chips from '../components/Chips';
 import PetCard from '../components/PetCard';
 import { usePets } from '../hooks/usePets';
-import { FILTROS_ESPECIE, FILTROS_PORTE } from '../utils/filtros';
+import { FILTROS_ESPECIE, FILTROS_PORTE, FILTROS_SITUACAO } from '../utils/filtros';
 import { base, botoes, cores, texto } from '../styles/tema';
 import styles from '../styles/lista';
 
@@ -21,6 +21,7 @@ function Atalho({ titulo, onPress }) {
 }
 
 export default function ListaScreen({ navigation }) {
+  const [situacao, setSituacao] = useState('disponivel');
   const [especie, setEspecie] = useState('');
   const [porte, setPorte] = useState('');
   const [busca, setBusca] = useState('');
@@ -29,6 +30,7 @@ export default function ListaScreen({ navigation }) {
   const { pets, isLoading, isError, error, refetch, isRefetching } = usePets({
     especie,
     porte,
+    situacao,
     busca,
   });
 
@@ -46,7 +48,7 @@ export default function ListaScreen({ navigation }) {
 
       <View style={styles.atalhos}>
         <Atalho titulo="💡 Adoção responsável" onPress={() => navigation.navigate('Adocao')} />
-        <Atalho titulo="➕ Cadastrar" onPress={() => navigation.navigate('Cadastro')} />
+        <Atalho titulo="🔐 Área do abrigo" onPress={() => navigation.navigate('Painel')} />
       </View>
 
       <TextInput
@@ -64,6 +66,8 @@ export default function ListaScreen({ navigation }) {
       />
 
       <View style={styles.filtros}>
+        <Text style={texto.legenda}>Situação</Text>
+        <Chips rotulo="Situação" opcoes={FILTROS_SITUACAO} valor={situacao} onChange={setSituacao} />
         <Text style={texto.legenda}>Espécie</Text>
         <Chips rotulo="Espécie" opcoes={FILTROS_ESPECIE} valor={especie} onChange={setEspecie} />
         <Text style={texto.legenda}>Porte</Text>

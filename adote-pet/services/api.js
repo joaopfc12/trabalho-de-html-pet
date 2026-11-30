@@ -15,7 +15,10 @@ const CLASSE = '/classes/Pet';
 export const ESPECIES_PRINCIPAIS = ['Cachorro', 'Gato'];
 
 // Monta o "where" do Parse a partir dos filtros escolhidos na tela.
-export function montarWhere({ especie = '', porte = '' } = {}) {
+// especie: '' (todos) | 'Cachorro' | 'Gato' | 'Outro'
+// porte:   '' (todos) | 'Pequeno' | 'Médio' | 'Grande'
+// situacao: '' (todos) | 'disponivel' | 'adotado'
+export function montarWhere({ especie = '', porte = '', situacao = '' } = {}) {
   const where = {};
 
   if (especie === 'Outro') {
@@ -26,6 +29,12 @@ export function montarWhere({ especie = '', porte = '' } = {}) {
 
   if (porte) {
     where.porte = porte;
+  }
+
+  if (situacao === 'adotado') {
+    where.adotado = true;
+  } else if (situacao === 'disponivel') {
+    where.adotado = { $ne: true };
   }
 
   return where;
@@ -54,6 +63,25 @@ export async function buscarPetPorId(objectId) {
 // Salva um pet novo. Retorna { objectId, createdAt }.
 export async function cadastrarPet(dados) {
   const resposta = await api.post(CLASSE, { ...dados, adotado: false });
+  return resposta.data;
+}
+
+// ---------- Painel do abrigo ----------
+// Alterar e remover usam o login do painel (o mesmo do envio de foto).
+async function comLoginDoPainel() {
+  const token = await entrarNoPainel();
+  return { headers: { 'X-Parse-Session-Token': token } };
+}
+
+// Marca o pet como adotado (true) ou disponível (false).
+export async function marcarAdotado(objectId, adotado) {
+  const resposta = await api.put(`${CLASSE}/${objectId}`, { adotado }, await comLoginDoPainel());
+  return resposta.data;
+}
+
+// Apaga o pet do banco. Não tem como desfazer.
+export async function removerPet(objectId) {
+  const resposta = await api.delete(`${CLASSE}/${objectId}`, await comLoginDoPainel());
   return resposta.data;
 }
 
